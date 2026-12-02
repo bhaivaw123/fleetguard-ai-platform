@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FleetGuard AI — Enterprise Fleet Telemetry &amp; Predictive Maintenance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- ==================== SPLIT-SCREEN LOGIN GATEWAY ==================== -->
+  <section id="auth-gateway" class="auth-split">
+    <!-- Left 55%: Dark Telemetry Showcase -->
+    <div class="auth-showcase">
+      <div class="showcase-grid-bg"></div>
+      <div class="showcase-inner">
+        <div class="brand-lockup">
+          <div class="brand-mark">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div>
+            <span class="brand-name">FleetGuard AI</span>
+            <span class="brand-tag">ENTERPRISE TELEMETRY</span>
+          </div>
+        </div>
+
+        <div class="showcase-copy">
+          <span class="pill-badge">OBD-II &bull; MQTT &bull; ML PREDICTIVE ENGINE</span>
+          <h1>Zero blind spots across every heavy vehicle on the highway.</h1>
+          <p>Continuous engine thermal modeling, automated driver coaching, and real-time compliance synchronization between road operations and fleet command.</p>
+        </div>
+
+        <div class="feature-list">
+          <div class="feature-card">
+            <div class="feature-icon blue">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <div>
+              <h3>Real-Time OBD-II Telemetry</h3>
+              <p>Live engine heat, coolant curves, oil pressure, and AI camera safety events over MQTT.</p>
+            </div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon rose">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <div>
+              <h3>ML Predictive Fault Detection</h3>
+              <p>Linear thermal slope analysis predicts failures early with tiered Driver-to-Owner escalation.</p>
+            </div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon emerald">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+            </div>
+            <div>
+              <h3>Live Route &amp; Compliance Sync</h3>
+              <p>A-to-B corridor deviation checks, PUC/RC expiry tracking, e-Challans, and NHAI tolls.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="service-status-bar">
+        <span class="svc-pill"><i class="dot emerald"></i>Owner Service <span class="mono">:8000</span></span>
+        <span class="svc-pill"><i class="dot emerald"></i>Driver Service <span class="mono">:8002</span></span>
+        <span class="svc-pill"><i class="dot blue"></i>MQTT + ML Worker <span class="mono">:1883</span></span>
+      </div>
+    </div>
+
+    <!-- Right 45%: Minimal Login Form -->
+    <div class="auth-panel">
+      <div class="auth-form-box">
+        <div class="auth-header">
+          <h2>Sign in to workspace</h2>
+          <p>Select your operational role to connect to the live backend.</p>
+        </div>
+
+        <div class="segmented-control" role="tablist">
+          <button type="button" class="seg-btn active" data-auth-role="owner">Owner Command Center</button>
+          <button type="button" class="seg-btn" data-auth-role="driver">Driver Co-Pilot Portal</button>
+        </div>
+
+        <form id="login-form" class="login-form">
+          <div class="form-group">
+            <label for="login-identifier">Login ID or Email</label>
+            <input id="login-identifier" type="text" required autocomplete="username" placeholder="owner@fleetai.com or OWN-1001" />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="Enter password" />
+          </div>
+          <div id="login-error" class="form-error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-block" id="login-submit-btn">
+            Continue to Owner Command Center
+          </button>
+        </form>
+
+        <div class="quick-fill-box">
+          <span class="quick-fill-label">Quick Fill Demo Credentials</span>
+          <div class="quick-fill-row">
+            <button type="button" class="btn btn-ghost btn-sm" id="fill-owner-btn">
+              Owner <span class="mono">OWN-1001</span>
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="fill-driver-btn">
+              Driver <span class="mono">DRV-2001</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AUTHENTICATED SAAS SHELL ==================== -->
+  <div id="app-shell" class="saas-shell hidden">
+    <!-- Fixed Collapsible Left Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-lockup compact">
+          <div class="brand-mark sm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div class="sidebar-label">
+            <span class="brand-name sm">FleetGuard AI</span>
+            <span id="sidebar-role-tag" class="mono role-tag">OWNER</span>
+          </div>
+        </div>
+        <button id="sidebar-collapse-btn" class="icon-btn" title="Toggle sidebar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+      </div>
+
+      <!-- Owner Navigation -->
+      <nav id="owner-nav" class="sidebar-nav hidden">
+        <button class="nav-item active" data-section="owner-overview">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span class="sidebar-label">Overview</span>
+        </button>
+        <button class="nav-item" data-section="owner-map">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          <span class="sidebar-label">Live Fleet Map</span>
+        </button>
+        <button class="nav-item" data-section="owner-vehicles">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          <span class="sidebar-label">Vehicles &amp; Telemetry</span>
+        </button>
+        <button class="nav-item" data-section="owner-alerts">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="sidebar-label">Alerts &amp; Dispatch</span>
+          <span id="nav-alert-badge" class="nav-count hidden">0</span>
+        </button>
+        <button class="nav-item" data-section="owner-compliance">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          <span class="sidebar-label">Compliance</span>
+        </button>
+        <button class="nav-item" data-section="owner-drivers">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="sidebar-label">Drivers &amp; History</span>
+        </button>
+      </nav>
+
+      <!-- Driver Navigation -->
+      <nav id="driver-nav" class="sidebar-nav hidden">
+        <button class="nav-item active" data-section="driver-overview">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span class="sidebar-label">Co-Pilot Overview</span>
+        </button>
+        <button class="nav-item" data-section="driver-route">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+          <span class="sidebar-label">Route A-to-B Nav</span>
+        </button>
+        <button class="nav-item" data-section="driver-compliance">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span class="sidebar-label">Docs &amp; Challans</span>
+        </button>
+        <button class="nav-item" data-section="driver-tolls">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span class="sidebar-label">Toll Calculator</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer sidebar-label">
+        <div class="mono" style="font-size:0.71rem;color:var(--text-muted);">v2.0 Dual-Backend</div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="page-title">Overview</h1>
+          <span id="page-subtitle" class="topbar-sub">Real-time fleet predictive health &amp; alerts</span>
+        </div>
+
+        <div class="topbar-right">
+          <div id="ws-pill" class="sync-pill">
+            <span class="pulse-dot"></span>
+            <span id="ws-label">Connecting...</span>
+          </div>
+
+          <button id="sim-drawer-toggle" class="btn btn-outline btn-sm hidden">
+            Sim Studio
+          </button>
+
+          <button id="owner-reset-btn" class="btn btn-ghost btn-sm hidden">
+            Reset Demo Data
+          </button>
+
+          <div class="profile-menu-wrap">
+            <button id="profile-dropdown-btn" class="profile-trigger">
+              <span id="profile-avatar" class="avatar">AM</span>
+              <span id="profile-name" class="profile-name">Arjun Mehta</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div id="profile-dropdown" class="profile-dropdown hidden">
+              <div class="dropdown-meta">
+                <strong id="dropdown-fullname">--</strong>
+                <span id="dropdown-sub" class="mono">--</span>
+              </div>
+              <button id="logout-btn" class="dropdown-item danger">Sign Out</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- ==================== OWNER VIEWS ==================== -->
+        <section id="sec-owner-overview" class="page-section hidden">
+          <div id="owner-kpis" class="kpi-grid"></div>
+
+          <div class="overview-split">
+            <div class="card map-card">
+              <div class="card-head">
+                <div>
+                  <h3>Live Fleet Map</h3>
+                  <p class="card-desc">Click any truck marker for live OBD-II telemetry &amp; dispatch</p>
+                </div>
+                <div class="map-legend">
+                  <span><i class="dot emerald"></i>Healthy</span>
+                  <span><i class="dot amber"></i>Warning</span>
+                  <span><i class="dot rose"></i>Red Urgent</span>
+                </div>
+              </div>
+              <div class="map-wrap">
+                <div id="owner-overview-map" class="leaflet-box"></div>
+                <div id="overview-map-card" class="floating-telemetry-card hidden"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Escalated &amp; Red Status Alerts</h3>
+                  <p class="card-desc">Critical faults &amp; unresolved driver escalations</p>
+                </div>
+              </div>
+              <div id="owner-overview-alerts" class="alert-feed"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-owner-map" class="page-section hidden">
+          <div class="card full-map-card">
+            <div class="card-head">
+              <div>
+                <h3>Full-Screen Live Fleet Telemetry Map</h3>
+                <p class="card-desc">CartoDB Dark Matter corridor tracking synced from driver_ops.db</p>
+              </div>
+              <div class="map-legend">
+                <span><i class="dot emerald"></i>Healthy</span>
+                <span><i class="dot amber"></i>Warning</span>
+                <span><i class="dot rose"></i>Red Urgent</span>
+              </div>
+            </div>
+            <div class="map-wrap full">
+              <div id="owner-fullscreen-map" class="leaflet-box tall"></div>
+              <div id="fullscreen-map-card" class="floating-telemetry-card hidden"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-owner-vehicles" class="page-section hidden">
+          <div class="card">
+            <div class="table-toolbar">
+              <div class="search-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input id="vehicle-search" type="text" placeholder="Search vehicle plate, model, driver, or route..." />
+              </div>
+              <div class="filter-pills" id="vehicle-filter-pills">
+                <button class="pill-filter active" data-val="all">All</button>
+                <button class="pill-filter" data-val="red">Red Urgent</button>
+                <button class="pill-filter" data-val="amber">Warning</button>
+                <button class="pill-filter" data-val="green">Healthy</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table clickable" id="owner-fleet-table">
+                <thead>
+                  <tr>
+                    <th>Vehicle Plate</th>
+                    <th>Status</th>
+                    <th>Assigned Driver</th>
+                    <th>Active Corridor</th>
+                    <th>Engine / Coolant</th>
+                    <th>ML Risk Score</th>
+                    <th>Docs</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-owner-alerts" class="page-section hidden">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Escalated Alerts &amp; Roadside Dispatch</h3>
+                <p class="card-desc">Every unresolved driver alert or critical Red Status maintenance event</p>
+              </div>
+            </div>
+            <div id="owner-alerts-full" class="alert-feed tall"></div>
+          </div>
+        </section>
+
+        <section id="sec-owner-compliance" class="page-section hidden">
+          <div class="card">
+            <div class="table-toolbar">
+              <div class="search-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input id="doc-search" type="text" placeholder="Search truck plate, PUC, RC, or document number..." />
+              </div>
+              <div class="filter-pills" id="doc-filter-pills">
+                <button class="pill-filter active" data-val="all">All</button>
+                <button class="pill-filter" data-val="expired">Expired</button>
+                <button class="pill-filter" data-val="expiring_soon">Expiring Soon</button>
+                <button class="pill-filter" data-val="valid">Valid</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="owner-docs-table">
+                <thead>
+                  <tr>
+                    <th>Vehicle</th>
+                    <th>Document Type</th>
+                    <th>Document No.</th>
+                    <th>Issued</th>
+                    <th>Expiry Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-owner-drivers" class="page-section hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Live Driver Attendance</h3>
+                  <p class="card-desc">Synced directly from Driver Co-Pilot check-ins</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="owner-attendance-table">
+                  <thead>
+                    <tr>
+                      <th>Driver</th>
+                      <th>Truck</th>
+                      <th>Date</th>
+                      <th>Status</th>
+                      <th>Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Driver KM &amp; Safety Accountability</h3>
+                  <p class="card-desc">Cumulative distance driven and safety score</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="owner-driver-km-table">
+                  <thead>
+                    <tr>
+                      <th>Driver</th>
+                      <th>Jobs</th>
+                      <th>Total KM</th>
+                      <th>Safety Score</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Job History &amp; Truck Maintenance Audit</h3>
+                <p class="card-desc">Filterable trip records and parts replacement history</p>
+              </div>
+              <div class="header-actions">
+                <select id="owner-hist-truck" class="select-sm"><option value="all">All Trucks</option></select>
+                <select id="owner-hist-status" class="select-sm">
+                  <option value="all">All Jobs</option>
+                  <option value="active">Active</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="table-wrap">
+                <table class="data-table" id="owner-jobs-table">
+                  <thead>
+                    <tr><th>Job</th><th>Truck</th><th>Driver</th><th>Route</th><th>KM</th><th>Status</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="owner-maint-table">
+                  <thead>
+                    <tr><th>Date</th><th>Truck</th><th>Component</th><th>Type</th><th>Cost</th><th>Notes</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== DRIVER CO-PILOT VIEWS ==================== -->
+        <section id="sec-driver-overview" class="page-section hidden">
+          <div id="driver-urgent-banner"></div>
+          <div id="driver-kpis" class="kpi-grid"></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Engine Heat &amp; Coolant Telemetry</h3>
+                  <p class="card-desc" id="driver-ml-rec">Rolling ML thermal model</p>
+                </div>
+              </div>
+              <div id="driver-charts"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Driver Attendance &amp; Duty Shift</h3>
+                  <p class="card-desc">Persists to driver_ops.db &amp; syncs live to Owner</p>
+                </div>
+                <div class="header-actions">
+                  <button id="drv-checkin-btn" class="btn btn-primary btn-sm">Check In</button>
+                  <button id="drv-checkout-btn" class="btn btn-outline btn-sm">Check Out</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="driver-attendance-table">
+                  <thead>
+                    <tr><th>Date</th><th>Status</th><th>Check In</th><th>Hours</th><th>Notes</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-driver-route" class="page-section hidden">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Live Navigation &amp; Route A-to-B Guard</h3>
+                <p class="card-desc" id="driver-route-sub">Active highway corridor</p>
+              </div>
+              <div class="header-actions">
+                <select id="driver-corridor-select" class="select-sm"></select>
+                <button id="driver-start-trip-btn" class="btn btn-primary btn-sm">Switch Route</button>
+                <span id="driver-route-badge" class="badge badge-emerald">ON ROUTE</span>
+              </div>
+            </div>
+            <div id="driver-nav-canvas"></div>
+          </div>
+        </section>
+
+        <section id="sec-driver-compliance" class="page-section hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Document Expiry Dates</h3>
+                  <p class="card-desc">PUC, RC, Insurance, Fitness &amp; National Permit</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="driver-docs-table">
+                  <thead><tr><th>Doc</th><th>Number</th><th>Expiry</th><th>Status</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>e-Challan Records</h3>
+                  <p class="card-desc">Pending and cleared traffic violations</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="driver-challans-table">
+                  <thead><tr><th>Challan</th><th>Violation</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-driver-tolls" class="page-section hidden">
+          <div class="card" style="max-width:780px;">
+            <div class="card-head">
+              <div>
+                <h3>NHAI Highway Toll &amp; Trip Calculator</h3>
+                <p class="card-desc">Calculates toll plazas &amp; diesel cost and persists to driver_ops.db</p>
+              </div>
+            </div>
+            <form id="driver-toll-form" class="toll-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="toll-corridor">Route Corridor</label>
+                  <select id="toll-corridor"></select>
+                </div>
+                <div class="form-group">
+                  <label for="toll-axle">Axle Class</label>
+                  <select id="toll-axle">
+                    <option value="2-axle">2-Axle LCV</option>
+                    <option value="3-axle">3-Axle Rigid</option>
+                    <option value="4-axle" selected>4-Axle Heavy</option>
+                    <option value="5-axle">5-Axle Trailer</option>
+                    <option value="6-axle">6-Axle Multi-Axle</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="toll-custom-km">Custom Distance (km)</label>
+                  <input id="toll-custom-km" type="number" placeholder="e.g. 240" min="10" max="3000" />
+                </div>
+                <div class="toll-submit-row">
+                  <label class="chk-label"><input type="checkbox" id="toll-roundtrip" /> Round Trip</label>
+                  <button type="submit" class="btn btn-primary btn-sm">Calculate &amp; Save</button>
+                </div>
+              </div>
+            </form>
+            <div id="driver-toll-result" class="toll-result"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== VEHICLE INSPECTOR SLIDE-OVER DRAWER ==================== -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="vehicle-drawer" class="slide-drawer hidden" aria-label="Vehicle Telemetry Inspector">
+    <div class="drawer-head">
+      <div>
+        <span id="drawer-status-badge" class="badge badge-emerald">HEALTHY</span>
+        <h3 id="drawer-vehicle-plate" class="mono" style="margin:6px 0 2px;">--</h3>
+        <p id="drawer-vehicle-sub" class="card-desc">--</p>
+      </div>
+      <button id="drawer-close-btn" class="icon-btn" title="Close inspector">&times;</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <!-- ==================== SIM STUDIO DRAWER (DRIVER SIDE) ==================== -->
+  <aside id="sim-drawer" class="sim-drawer hidden" aria-label="Live Sim Studio">
+    <div class="drawer-head">
+      <div>
+        <h4 style="margin:0;">Sim Studio</h4>
+        <p class="card-desc">Publish live MQTT fault events</p>
+      </div>
+      <button id="sim-drawer-close" class="icon-btn">&times;</button>
+    </div>
+    <div class="sim-drawer-body">
+      <button class="btn btn-rose btn-block" data-sim-fault="overheat">Trigger Engine Overheat (Red)</button>
+      <button class="btn btn-amber btn-block" data-sim-fault="rash_driving">Trigger Rash Driving + AI Cam</button>
+      <button class="btn btn-amber btn-block" data-sim-fault="route_deviation">Trigger Route Deviation (4.9 km)</button>
+      <button class="btn btn-emerald btn-block" data-sim-fault="normal">Restore Normal Telemetry</button>
+      <div id="sim-drawer-status" class="card-desc">Publishes to MQTT &rarr; ML Worker &rarr; Owner Command Center.</div>
+    </div>
+  </aside>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

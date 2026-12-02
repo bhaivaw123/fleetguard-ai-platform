@@ -1,0 +1,29 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: fleet_mosquitto
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+    restart: unless-stopped
+
+  fleet_app:
+    build: .
+    container_name: fleet_dashboard_api
+    depends_on:
+      - mosquitto
+    environment:
+      - MQTT_HOST=mosquitto
+      - MQTT_PORT=1883
+      - FLEET_DB_PATH=/app/data/fleet_telemetry.db
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    command: python run_local.py --no-embedded-broker
+
+volumes:
+  mosquitto_data:
