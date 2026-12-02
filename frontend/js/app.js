@@ -134,7 +134,10 @@ async function enterAuthenticatedWorkspace(session) {
     await refreshDriver();
     await calculateAndSaveToll();
 
-    const wsUrl = `ws://${DRIVER_API_BASE.replace(/^https?:\/\//, "")}/ws/driver`;
+    const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = DRIVER_API_BASE
+      ? `ws://${DRIVER_API_BASE.replace(/^https?:\/\//, "")}/ws/driver`
+      : `${wsProto}//${window.location.host}/ws/driver`;
     closeSocket = connectServiceSocket(
       wsUrl,
       (msg) => {

@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: fleetguard-ai-platform
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /api/owner/health
+    envVars:
+      - key: FLEET_JWT_SECRET
+        generateValue: true
+      - key: FLEET_INTERNAL_KEY
+        generateValue: true
+      - key: ALERT_ESCALATION_WINDOW_SEC
+        value: "20"

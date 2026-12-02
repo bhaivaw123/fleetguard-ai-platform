@@ -1,7 +1,18 @@
-// Service endpoints & per-tab sessionStorage JWT state (allows Owner & Driver in separate tabs simultaneously)
+// Service endpoints & per-tab sessionStorage JWT state
+// Automatically uses direct ports (:8000 / :8002) locally and same-origin proxy on cloud HTTPS hosts
 
-export const OWNER_API_BASE = window.location.port === "8000" ? "" : "http://127.0.0.1:8000";
-export const DRIVER_API_BASE = "http://127.0.0.1:8002";
+const isLocalDev =
+  window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+
+export const OWNER_API_BASE =
+  isLocalDev && window.location.port !== "8000" && window.location.port !== "10000"
+    ? "http://127.0.0.1:8000"
+    : "";
+
+export const DRIVER_API_BASE =
+  isLocalDev && window.location.port === "8000"
+    ? "http://127.0.0.1:8002"
+    : "";
 
 const SESSION_KEY = "fleetguard_tab_session_v2";
 
